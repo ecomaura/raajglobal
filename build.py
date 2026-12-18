@@ -1,6 +1,6 @@
 # Static site generator: python3 build.py  (bump V to bust caches)
 import os
-V="1.1.0"
+V="1.2.0"
 IC={
 "shield":'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
 "layers":'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
@@ -26,17 +26,20 @@ SPRITE='<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
 def ic(n,c=""): return f'<svg class="ic {c}" aria-hidden="true"><use href="#i-{n}"/></svg>'
 def wai(c=""): return f'<svg class="ic ic-fill {c}" aria-hidden="true"><use href="#i-wa"/></svg>'
 
-# placeholder images
-def ph(name,label,c1,c2):
-    open(f"assets/img/{name}.svg","w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="translate(360 220)"><rect width="80" height="80" rx="10"/><circle cx="28" cy="28" r="8"/><path d="m80 56-14-14a10 10 0 0 0-14 0L20 74"/></g><text x="400" y="380" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#fff" fill-opacity=".8">{label}</text></svg>')
-ph("hero-bg","","#2A1A0D","#6B4A22")
-ph("ph-gold","Image placeholder — gold","#C99A45","#7A5518")
-ph("ph-silver","Image placeholder — silver","#B9BDC2","#6C7178")
-ph("ph-family","Image placeholder — family","#B89B72","#5E4325")
-ph("ph-gift","Image placeholder — gifting","#C9A66B","#6D4B22")
-ph("ph-store","Image placeholder — our office","#A88B5E","#4E3820")
+# Stock photography (Pexels; illustrative imagery, not exact RaajGlobal inventory).
+IMAGE_IDS={
+    "hero-bg":8442318,
+    "ph-gold":342950,
+    "ph-silver":20979927,
+    "ph-family":7685728,
+    "ph-gift":8819461,
+    "ph-store":8442318,
+}
+def photo_url(name):
+    photo_id=IMAGE_IDS.get(name,IMAGE_IDS["hero-bg"])
+    return f"https://images.pexels.com/photos/{photo_id}/pexels-photo-{photo_id}.jpeg?auto=compress&cs=tinysrgb&w=1600"
 open("assets/img/logo.svg","w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2BE72"/><stop offset="1" stop-color="#9A6D22"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M17 35V13h9a6 6 0 0 1 0 12h-9m8 0 8 10" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-def img(n,alt,w=800,h=600): return f'<img src="assets/img/{n}.svg?v={V}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async">'
+def img(n,alt,w=800,h=600): return f'<img src="{photo_url(n)}" alt="{alt} — illustrative stock photo" width="{w}" height="{h}" loading="lazy" decoding="async">'
 
 NAV=[("index","Home"),("gold","Gold"),("silver","Silver"),("gifting","Gifting"),("families","For Families"),("about","About Us"),("contact","Contact")]
 GEN="Hello RaajGlobal, I would like to inquire about gold and silver bars."
@@ -59,7 +62,7 @@ def page(f,title,desc,body,active=""):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v={V}">
-<style>:root{{--hero:url("assets/img/hero-bg.svg?v={V}")}}</style></head>
+<style>:root{{--hero:url("{photo_url("hero-bg")}")}}</style></head>
 <body><a class="skip" href="#main">Skip to content</a>{SPRITE}{head(active)}<main id="main">{body}</main>{foot()}
 <script src="assets/js/config.js?v={V}"></script><script src="assets/js/main.js?v={V}" defer></script></body></html>'''
     open(f+".html","w").write(html)
@@ -68,12 +71,12 @@ def page(f,title,desc,body,active=""):
 def hero_home():
     t=[("shield","Assured<br>Purity"),("layers","All Weights<br>in Stock"),("truck","Secure &amp;<br>Discreet Delivery"),("users","For Families,<br>Gifting &amp; Savings")]
     tr=''.join(f'<li>{ic(i)}<span>{x}</span></li>' for i,x in t)
-    return f'''<section class="hero hero-home"><div class="hero-bg" role="img" aria-label="Gold and silver bars on stone (background image placeholder)"></div><div class="wrap hero-in">
+    return f'''<section class="hero hero-home"><div class="hero-bg" role="img" aria-label="Gold and silver bullion bars — illustrative stock photograph"></div><div class="wrap hero-in">
 <span class="eyebrow rv">Gold &amp; Silver Bars</span><h1 class="rv" style="--d:.08s">A Trusted Source for Gold &amp; Silver Investments</h1>
 <p class="lead rv" style="--d:.16s">RaajGlobal supplies gold and silver coin bars for families, gifting and long-term savings. We keep every weight in stock so you can buy exactly what you need, with clear purity marked on every bar.</p>
 <ul class="trust rv" style="--d:.24s">{tr}</ul><div class="rv" style="--d:.32s"><a class="btn" href="#quote">Inquire Now {ic("arrow")}</a></div></div></section>'''
 def hero_page(crumb,h,p):
-    return f'''<section class="hero page-hero"><div class="hero-bg" role="img" aria-label="Background image placeholder"></div><div class="wrap"><div class="crumbs rv"><a href="index.html">Home</a> / {crumb}</div><h1 class="rv" style="--d:.08s">{h}</h1><p class="lead rv" style="--d:.16s">{p}</p></div></section>'''
+    return f'''<section class="hero page-hero"><div class="hero-bg" role="img" aria-label="Gold bullion bars — illustrative stock photograph"></div><div class="wrap"><div class="crumbs rv"><a href="index.html">Home</a> / {crumb}</div><h1 class="rv" style="--d:.08s">{h}</h1><p class="lead rv" style="--d:.16s">{p}</p></div></section>'''
 def sec_head(h,p="",c=False): return f'<div class="sec-head rv{" center" if c else ""}"><h2>{h}</h2>{"<p class=lead>"+p+"</p>" if p else ""}</div>'
 def form(metal=True,msg=False,idp="f"):
     m='<label>Metal<select name="metal" required><option value="">Select metal</option><option>Gold (24K)</option><option>Silver (99.9)</option><option>Both gold and silver</option></select></label>' if metal else ''
@@ -124,7 +127,7 @@ def splitblock(h,p,lst,image,alt,rev=False,btn=True):
 page("index","RaajGlobal — Gold &amp; Silver Bars for Families, Gifting &amp; Savings","Buy gold and silver coin bars in every weight with clear purity marked on every bar. Get an indicative rate and a quote on WhatsApp.",
 hero_home()+f'<section><div class="wrap rq">{rates()}{quote()}</div></section>'+why()+weights_tabs()+
 f'''<section><div class="wrap">{sec_head("Bars for every reason","Whether you are saving, gifting or planning for the family, there is a bar for it.")}'''+cards([("sprout","Long-term savings","Build family wealth steadily with bars you can hold."),("gift","Gifting","Weddings, festivals and birthdays: a gift that lasts."),("users","For families","Start small, add over time, and keep it simple.")])+'</div></section>'+
-splitblock("Purity you can read","Every gold and silver bar we supply carries its purity mark, so you know exactly what you are buying.",["Gold 24K marked 999.9","Silver marked 999.0 and above","Bars in a range of weights","Honest, confirmed pricing on WhatsApp"],"ph-gold","Gold bar placeholder")+
+splitblock("Purity you can read","Every gold and silver bar we supply carries its purity mark, so you know exactly what you are buying.",["Gold 24K marked 999.9","Silver marked 999.0 and above","Bars in a range of weights","Honest, confirmed pricing on WhatsApp"],"ph-gold","Gold bullion bars")+
 steps()+f'<section class="alt"><div class="wrap">{sec_head("Common questions","",True)}{faq(FAQ)}</div></section>'+cta(),"index")
 
 mk=lambda m:("gold" if m=="gold" else "silver")
@@ -132,27 +135,27 @@ page("gold","Gold Bars 24K — RaajGlobal","24K gold coin bars from 1 g to 100 g
 hero_page("Gold","Gold bars, 24K purity","Fine gold bars from 1 g to 100 g, each with its purity marked clearly.")+
 f'<section><div class="wrap rq">{rates()}{quote()}</div></section>'+
 f'<section class="alt"><div class="wrap">{sec_head("Gold bar weights")}<div class="rv">{wgrid("gold")}</div></div></section>'+
-splitblock("Why buy gold bars","Gold has been a store of value for families for generations. Bars make it simple to hold.",["24K fine gold marked 999.9","Small weights for gifts, larger for savings","Secure and discreet delivery","Price confirmed before you commit"],"ph-gold","Gold bar placeholder")+
+splitblock("Why buy gold bars","Gold has been a store of value for families for generations. Bars make it simple to hold.",["24K fine gold marked 999.9","Small weights for gifts, larger for savings","Secure and discreet delivery","Price confirmed before you commit"],"ph-gold","Gold bullion bars")+
 f'<section class="alt"><div class="wrap">{sec_head("Gold FAQs","",True)}{faq(FAQ[:3])}</div></section>'+cta(),"gold")
 page("silver","Silver Bars 99.9 — RaajGlobal","Fine silver bars from 10 g to 1 kg with purity clearly marked on every bar.",
 hero_page("Silver","Silver bars, clearly marked","Fine silver bars from 10 g to 1 kg for gifting and savings.")+
 f'<section><div class="wrap rq">{rates()}{quote()}</div></section>'+
 f'<section class="alt"><div class="wrap">{sec_head("Silver bar weights")}<div class="rv">{wgrid("silver")}</div></div></section>'+
-splitblock("Why buy silver bars","Silver is an accessible way to start saving, and a gift that feels substantial.",["Fine silver marked 999.0 and above","Weights from 10 g to 1 kg","Great for festival and wedding gifting","Price confirmed before you commit"],"ph-silver","Silver bar placeholder",True)+
+splitblock("Why buy silver bars","Silver is an accessible way to start saving, and a gift that feels substantial.",["Fine silver marked 999.0 and above","Weights from 10 g to 1 kg","Great for festival and wedding gifting","Price confirmed before you commit"],"ph-silver","Silver bullion bars",True)+
 f'<section class="alt"><div class="wrap">{sec_head("Silver FAQs","",True)}{faq(FAQ[:3])}</div></section>'+cta(),"silver")
 page("gifting","Gold &amp; Silver Gifting — RaajGlobal","Gift gold and silver bars for weddings, festivals, birthdays and new arrivals.",
 hero_page("Gifting","A gift that lasts","Gold and silver bars for the moments your family remembers.")+
 f'<section><div class="wrap">{sec_head("Gifts for every occasion")}'+cards([("heart","Weddings","A bar in a weight that suits the occasion."),("gift","Festivals","Dhanteras, Akshaya Tritiya, Diwali and more."),("sprout","New arrivals","Start a child’s savings with a first small bar."),("award","Milestones","Birthdays, graduations and anniversaries."),("users","Corporate","Thoughtful recognition for teams and partners."),("shield","Return gifts","Small silver bars for guests.")])+'</div></section>'+
 f'<section class="alt"><div class="wrap">{sec_head("Popular gifting weights","Not sure what to pick? Tell us your budget and we will suggest a weight.")}<div class="rv">{wgrid("gold")}</div></div></section>'+
-splitblock("Made simple","Tell us the occasion and budget. We handle the rest, with secure and discreet delivery.",["Share the occasion and budget","We recommend a suitable weight","Purity marked on every bar"],"ph-gift","Gift placeholder")+cta("Planning a gift?"),"gifting")
+splitblock("Made simple","Tell us the occasion and budget. We handle the rest, with secure and discreet delivery.",["Share the occasion and budget","We recommend a suitable weight","Purity marked on every bar"],"ph-gift","Family gift exchange")+cta("Planning a gift?"),"gifting")
 page("families","Gold &amp; Silver for Families — RaajGlobal","Build family savings with gold and silver bars. Start small and add over time.",
 hero_page("For Families","Savings for the whole family","Start small, add over time, and pass it on.")+
 f'<section><div class="wrap">{sec_head("A simple way to save")}'+cards([("sprout","Start small","Begin with a 1 g or 5 g gold bar, or 10 g silver."),("layers","Add over time","Buy in different weights whenever it suits you."),("lock","Keep it safe","Bars are easy to store and carry clear purity marks."),("users","Pass it on","A tangible asset for the next generation.")])+'</div></section>'+
-splitblock("Guidance in plain language","Our team explains the options without jargon so you can choose with confidence.",["Honest, confirmed pricing","Every weight in stock","Friendly help on WhatsApp"],"ph-family","Family placeholder",True)+steps()+
+splitblock("Guidance in plain language","Our team explains the options without jargon so you can choose with confidence.",["Honest, confirmed pricing","Every weight in stock","Friendly help on WhatsApp"],"ph-family","Indian family together",True)+steps()+
 f'<section class="alt"><div class="wrap">{sec_head("Family questions","",True)}{faq(FAQ[3:]+FAQ[:2])}</div></section>'+cta(),"families")
 page("about","About RaajGlobal","RaajGlobal supplies gold and silver bars for families, gifting and long-term savings.",
 hero_page("About Us","About RaajGlobal","We supply gold and silver bars for families, gifting and long-term savings.")+
-splitblock("What we do","RaajGlobal keeps every weight in stock so you can buy exactly what you need, with clear purity marked on every bar. Replace this text with your own story.",["Gold and silver coin bars","Every weight in stock","Clear purity on every bar"],"ph-store","Office placeholder",False,False)+
+splitblock("What we do","RaajGlobal keeps every weight in stock so you can buy exactly what you need, with clear purity marked on every bar. Replace this text with your own story.",["Gold and silver coin bars","Every weight in stock","Clear purity on every bar"],"ph-store","Gold bullion bars",False,False)+
 f'<section class="alt"><div class="wrap">{sec_head("What we stand for")}'+cards([("shield","Honest purity","What the bar says is what you get."),("heart","Family first","We keep advice simple and respectful."),("lock","Discreet service","Your purchase stays private.")])+'</div></section>'+cta("Talk to our team"),"about")
 page("contact","Contact RaajGlobal","Message RaajGlobal on WhatsApp or send an inquiry for gold and silver bars.",
 hero_page("Contact","Get in touch","Message us on WhatsApp for the quickest reply.")+
@@ -162,5 +165,5 @@ f'''<section><div class="wrap rq"><div class="panel rv"><h2 style="font-size:cla
 <div class="info">{ic("mail")}<div><b>Email</b><a href="mailto:hello@raajglobal.com">hello@raajglobal.com</a></div></div>
 <div class="info">{ic("pin")}<div><b>Address</b><span>Your address here, Jaipur, Rajasthan</span></div></div>
 <div class="info">{ic("clock")}<div><b>Hours</b><span>Mon–Sat, 10:00 AM – 7:00 PM</span></div></div>
-<div class="media wide">{img("ph-store","Map placeholder")}</div></div></div></section>''',"contact")
+<div class="media wide">{img("ph-store","Gold bullion bars")}</div></div></div></section>''',"contact")
 print("built")
