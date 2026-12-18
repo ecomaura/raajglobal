@@ -191,3 +191,8 @@ h2::after{content:"";display:block;width:44px;height:2px;margin-top:16px;backgro
 
 /* ---- v1.3.3 ensure logo keeps its aspect ratio ---- */
 .logo .logo-img{width:auto;max-width:100%;object-fit:contain}
+/* ---- v1.3.4 ghost button contrast ---- */
+.btn.btn-ghost{background:transparent;color:var(--brown);border:1px solid rgba(15,13,10,.45);box-shadow:none}
+.btn.btn-ghost:hover{background:rgba(176,138,62,.12);border-color:var(--gold);box-shadow:none}
+.dark .btn.btn-ghost,.hero .btn.btn-ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.dark .btn.btn-ghost:hover,.hero .btn.btn-ghost:hover{background:rgba(212,181,106,.18);border-color:var(--gold2);color:#fff}
