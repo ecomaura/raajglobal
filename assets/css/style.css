@@ -42,7 +42,7 @@ section{padding-block:clamp(48px,8vw,96px)}
 .nav a.l:hover::after,.nav a.l.on::after{transform:scaleX(1)}
 .burger{display:none;width:44px;height:44px;border:0;background:none;color:var(--brown);cursor:pointer;border-radius:8px}.burger .ic{width:28px;height:28px;margin:auto}
 .burger .x{display:none}.burger[aria-expanded=true] .x{display:block}.burger[aria-expanded=true] .m{display:none}
-@media(max-width:1020px){.burger{display:grid}
+@media(max-width:1120px){.burger{display:grid}
 .nav{position:fixed;inset:var(--hh) 0 auto 0;max-height:calc(100dvh - var(--hh));overflow-y:auto;flex-direction:column;align-items:stretch;gap:0;padding:8px clamp(16px,4vw,32px) 24px;background:var(--cream);border-bottom:1px solid var(--line);box-shadow:0 20px 40px rgba(0,0,0,.12);clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .45s var(--ease),visibility 0s .45s}
 .nav.open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .45s var(--ease)}
 .nav a.l{padding:16px 0;border-bottom:1px solid var(--line);font-size:1.05rem}.nav a.l::after{display:none}.nav .btn{margin-top:18px}}
@@ -163,7 +163,7 @@ h2::after{content:"";display:block;width:44px;height:2px;margin-top:16px;backgro
 .media{border-radius:var(--r);box-shadow:0 30px 60px rgba(15,13,10,.12)}
 .ftr{background:#0F0D0A;font-weight:300}.ftr h4{font-weight:500;letter-spacing:.22em}.ftr .logo{font-size:1.25rem}
 .trust li{font-weight:300}
-@media(max-width:1020px){.nav{background:#fff}.nav a.l{font-size:.95rem}}
+@media(max-width:1120px){.nav{background:#fff}.nav a.l{font-size:.95rem}}
 
 /* ---- v1.2 logo ---- */
 .logo{flex:none}.logo-img{height:54px;width:auto;max-width:100%;transition:height .3s var(--ease)}
@@ -171,7 +171,7 @@ h2::after{content:"";display:block;width:44px;height:2px;margin-top:16px;backgro
 .ftr .logo{display:inline-flex;background:#fff;border-radius:6px;padding:10px 14px;margin-bottom:16px}.ftr .logo-img{height:48px}
 @media(max-width:480px){.logo-img{height:44px}.hdr.stuck .logo-img{height:40px}.hdr .wrap{gap:8px}}
 /* ---- v1.3.1 mobile logo fix ---- */
-@media(max-width:1020px){
+@media(max-width:1120px){
 :root{--hh:72px}
 .hdr .wrap{gap:12px}
 .hdr.stuck .wrap{height:var(--hh)}            /* keep drawer flush with header */
@@ -179,3 +179,12 @@ h2::after{content:"";display:block;width:44px;height:2px;margin-top:16px;backgro
 }
 @media(max-width:400px){.logo-img,.hdr.stuck .logo-img{height:50px}.burger{width:40px;height:40px;margin-right:-6px}}
 @media(max-width:340px){.logo-img,.hdr.stuck .logo-img{height:44px}}
+/* ---- v1.3.2 desktop logo fix ---- */
+@media(min-width:1121px){
+:root{--hh:88px}
+.hdr .wrap{height:var(--hh)}
+.hdr.stuck .wrap{height:72px}
+.logo-img{height:68px}
+.hdr.stuck .logo-img{height:56px}
+.nav{gap:clamp(18px,2vw,30px)}
+}

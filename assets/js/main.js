@@ -9,7 +9,7 @@
   function tog(o){n.classList.toggle("open",o);b.setAttribute("aria-expanded",o);d.body.style.overflow=o?"hidden":""}
   b.addEventListener("click",function(){tog(b.getAttribute("aria-expanded")!=="true")});
   addEventListener("keydown",function(e){if(e.key==="Escape")tog(false)});
-  addEventListener("resize",function(){if(innerWidth>1020)tog(false)});
+  addEventListener("resize",function(){if(innerWidth>1120)tog(false)});
   // rates
   $$("[data-rate]").forEach(function(e){var r=RG.rates[e.dataset.rate];e.textContent=r%1?r.toFixed(2):r.toLocaleString("en-IN")});
   $$("[data-updated]").forEach(function(e){e.textContent=RG.updated});
