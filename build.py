@@ -1,6 +1,6 @@
 # Static site generator: python3 build.py  (bump V to bust caches)
 import os
-V="1.0.0"
+V="1.1.0"
 IC={
 "shield":'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
 "layers":'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
@@ -54,10 +54,10 @@ def foot():
 def page(f,title,desc,body,active=""):
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#1E140C">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="assets/img/logo.svg?v={V}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v={V}">
 <style>:root{{--hero:url("assets/img/hero-bg.svg?v={V}")}}</style></head>
 <body><a class="skip" href="#main">Skip to content</a>{SPRITE}{head(active)}<main id="main">{body}</main>{foot()}
