@@ -164,3 +164,9 @@ h2::after{content:"";display:block;width:44px;height:2px;margin-top:16px;backgro
 .ftr{background:#0F0D0A;font-weight:300}.ftr h4{font-weight:500;letter-spacing:.22em}.ftr .logo{font-size:1.25rem}
 .trust li{font-weight:300}
 @media(max-width:1020px){.nav{background:#fff}.nav a.l{font-size:.95rem}}
+
+/* ---- v1.2 logo ---- */
+.logo{flex:none}.logo-img{height:54px;width:auto;max-width:100%;transition:height .3s var(--ease)}
+.hdr.stuck .logo-img{height:46px}
+.ftr .logo{display:inline-flex;background:#fff;border-radius:6px;padding:10px 14px;margin-bottom:16px}.ftr .logo-img{height:48px}
+@media(max-width:480px){.logo-img{height:44px}.hdr.stuck .logo-img{height:40px}.hdr .wrap{gap:8px}}

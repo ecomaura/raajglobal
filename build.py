@@ -1,6 +1,6 @@
 # Static site generator: python3 build.py  (bump V to bust caches)
 import os
-V="1.2.0"
+V="1.3.0"
 IC={
 "shield":'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
 "layers":'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
@@ -38,12 +38,11 @@ IMAGE_IDS={
 def photo_url(name):
     photo_id=IMAGE_IDS.get(name,IMAGE_IDS["hero-bg"])
     return f"https://images.pexels.com/photos/{photo_id}/pexels-photo-{photo_id}.jpeg?auto=compress&cs=tinysrgb&w=1600"
-open("assets/img/logo.svg","w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2BE72"/><stop offset="1" stop-color="#9A6D22"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M17 35V13h9a6 6 0 0 1 0 12h-9m8 0 8 10" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 def img(n,alt,w=800,h=600): return f'<img src="{photo_url(n)}" alt="{alt} — illustrative stock photo" width="{w}" height="{h}" loading="lazy" decoding="async">'
 
 NAV=[("index","Home"),("gold","Gold"),("silver","Silver"),("gifting","Gifting"),("families","For Families"),("about","About Us"),("contact","Contact")]
 GEN="Hello RaajGlobal, I would like to inquire about gold and silver bars."
-def logo(): return f'<a class="logo" href="index.html" aria-label="RaajGlobal home"><img src="assets/img/logo.svg?v={V}" alt="" width="40" height="40"><span>RaajGlobal</span></a>'
+def logo(): return f'<a class="logo" href="index.html" aria-label="RaajGlobal home"><img class="logo-img" src="assets/img/logo.png?v={V}" alt="RaajGlobal" width="165" height="55"></a>'
 def head(active):
     links=''.join(f'<a class="l{" on" if k==active else ""}" href="{k}.html"{" aria-current=\"page\"" if k==active else ""}>{t}</a>' for k,t in NAV)
     return f'''<header class="hdr"><div class="wrap">{logo()}<nav class="nav" id="nav" aria-label="Main">{links}<a class="btn btn-sm" data-wa="{GEN}" href="#">{wai()}Inquire Now</a></nav><button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu">{ic("menu","m")}{ic("x","x")}</button></div></header>'''
@@ -58,7 +57,7 @@ def page(f,title,desc,body,active=""):
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#FFFFFF">
-<link rel="icon" href="assets/img/logo.svg?v={V}" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.png?v={V}" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v={V}">
