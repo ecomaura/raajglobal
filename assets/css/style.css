@@ -170,3 +170,12 @@ h2::after{content:"";display:block;width:44px;height:2px;margin-top:16px;backgro
 .hdr.stuck .logo-img{height:46px}
 .ftr .logo{display:inline-flex;background:#fff;border-radius:6px;padding:10px 14px;margin-bottom:16px}.ftr .logo-img{height:48px}
 @media(max-width:480px){.logo-img{height:44px}.hdr.stuck .logo-img{height:40px}.hdr .wrap{gap:8px}}
+/* ---- v1.3.1 mobile logo fix ---- */
+@media(max-width:1020px){
+:root{--hh:72px}
+.hdr .wrap{gap:12px}
+.hdr.stuck .wrap{height:var(--hh)}            /* keep drawer flush with header */
+.logo-img,.hdr.stuck .logo-img{height:56px}
+}
+@media(max-width:400px){.logo-img,.hdr.stuck .logo-img{height:50px}.burger{width:40px;height:40px;margin-right:-6px}}
+@media(max-width:340px){.logo-img,.hdr.stuck .logo-img{height:44px}}
