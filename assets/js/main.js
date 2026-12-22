@@ -11,29 +11,28 @@
   addEventListener("keydown",function(e){if(e.key==="Escape")tog(false)});
   addEventListener("resize",function(){if(innerWidth>1120)tog(false)});
   // rates
-  var live=null,lastOk=0;
+  var asOf=null,KEY="rg-rates";
   function paint(){
     $$("[data-rate]").forEach(function(e){var r=RG.rates[e.dataset.rate];e.textContent=r==null?"—":e.dataset.rate==="gold"?Math.round(r).toLocaleString("en-IN"):r.toFixed(2)});
-    $$("[data-updated]").forEach(function(e){e.textContent="Gold: "+(live||"live rate unavailable")+". Silver: "+RG.updated});
+    $$("[data-updated]").forEach(function(e){e.textContent=asOf?new Date(asOf).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+" (OroPocket buy rate)":"live rate unavailable"});
     $$("[data-price]").forEach(function(e){var p=e.closest("[data-metal]"),r=RG.rates[p.dataset.metal];e.textContent=r==null?"Price on request":"≈ "+inr(r*p.dataset.g)});
   }
-  // feed rows: ID, name, buy, sell, high, low (tab separated)
-  function sellPerGram(text,id){
-    var rows=text.replace(/<[^>]*>/g,"\n").split("\n");
-    for(var i=0;i<rows.length;i++){var c=rows[i].trim().split("\t");if(c[0]===id){var v=parseFloat(c[3]);return v>0?v/10:null}}
-    return null;
-  }
+  // cached between page views, to stay within the rate limit
+  var saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+  function use(c){RG.rates.gold=c.gold;RG.rates.silver=c.silver;asOf=c.asOf}
+  function fresh(){return saved&&Date.now()-saved.at<RG.feed.every}
   function poll(){
-    var F=RG.feed,ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},8000);
-    fetch(F.url+"?_="+Date.now(),{signal:ctl.signal,cache:"no-store"})
-      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
-      .then(function(x){var g=sellPerGram(x,F.goldId);if(g==null)throw new Error("gold row "+F.goldId+" not found");
-        RG.rates.gold=g;lastOk=Date.now();live=new Date().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})})
-      .catch(function(err){console.warn("Gold feed:",err.message);if(Date.now()-lastOk>60000){RG.rates.gold=null;live=null}})
-      .then(function(){clearTimeout(t);paint();setTimeout(next,F.every)});
+    if(d.hidden||fresh()){setTimeout(poll,5000);return}
+    var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},8000);
+    fetch(RG.feed.url,{signal:ctl.signal})
+      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+      .then(function(j){var x=j.data,g=x.gold.buy+x.gold.gst,v=x.silver.buy+x.silver.gst;if(!(g>0&&v>0))throw new Error("unexpected response");
+        saved={gold:g,silver:v,asOf:x.timestamp,at:Date.now()};use(saved);try{sessionStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}})
+      .catch(function(err){console.warn("Rate feed:",err.message);if(!saved||Date.now()-saved.at>300000){RG.rates.gold=RG.rates.silver=null;asOf=null}})
+      .then(function(){clearTimeout(t);paint();setTimeout(poll,fresh()?5000:RG.feed.every)});
   }
-  function next(){if(d.hidden)setTimeout(next,RG.feed.every);else poll()}
-  paint();if(RG.feed)poll();
+  if(fresh())use(saved);
+  paint();poll();
   // whatsapp links
   $$("[data-wa]").forEach(function(a){a.href=wa(a.dataset.wa);a.target="_blank";a.rel="noopener"});
   $$("[data-wa-metal]").forEach(function(a){var p=a.closest("[data-metal]");a.href=wa("Hello RaajGlobal, I would like a quote for "+p.dataset.g+" g "+p.dataset.metal+" bar.");a.target="_blank";a.rel="noopener"});
