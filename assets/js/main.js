@@ -11,24 +11,26 @@
   addEventListener("keydown",function(e){if(e.key==="Escape")tog(false)});
   addEventListener("resize",function(){if(innerWidth>1120)tog(false)});
   // rates
-  var asOf=null,KEY="rg-rates";
+  var asOf=null,KEY="rg-rates-2";
   function paint(){
-    $$("[data-rate]").forEach(function(e){var r=RG.rates[e.dataset.rate];e.textContent=r==null?"—":e.dataset.rate==="gold"?Math.round(r).toLocaleString("en-IN"):r.toFixed(2)});
-    $$("[data-updated]").forEach(function(e){e.textContent=asOf?new Date(asOf).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+" (OroPocket buy rate)":"live rate unavailable"});
+    $$("[data-rate]").forEach(function(e){var r=RG.rates[e.dataset.rate];e.textContent=r==null?"—":e.dataset.rate!=="silver"?Math.round(r).toLocaleString("en-IN"):r.toFixed(2)});
+    $$("[data-updated]").forEach(function(e){e.textContent=asOf?new Date(asOf).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+" (indicative)":"live rate unavailable"});
     $$("[data-price]").forEach(function(e){var p=e.closest("[data-metal]"),r=RG.rates[p.dataset.metal];e.textContent=r==null?"Price on request":"≈ "+inr(r*p.dataset.g)});
   }
   // cached between page views, to stay within the rate limit
   var saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
-  function use(c){RG.rates.gold=c.gold;RG.rates.silver=c.silver;asOf=c.asOf}
+  function use(c){RG.rates.gold=c.gold;RG.rates.gold995=c.gold995;RG.rates.silver=c.silver;asOf=c.asOf}
   function fresh(){return saved&&Date.now()-saved.at<RG.feed.every}
   function poll(){
     if(d.hidden||fresh()){setTimeout(poll,5000);return}
     var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},8000);
-    fetch(RG.feed.url,{signal:ctl.signal})
-      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
-      .then(function(j){var x=j.data,g=x.gold.buy+x.gold.gst,v=x.silver.buy+x.silver.gst;if(!(g>0&&v>0))throw new Error("unexpected response");
-        saved={gold:g,silver:v,asOf:x.timestamp,at:Date.now()};use(saved);try{sessionStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}})
-      .catch(function(err){console.warn("Rate feed:",err.message);if(!saved||Date.now()-saved.at>300000){RG.rates.gold=RG.rates.silver=null;asOf=null}})
+    function get(sym){return fetch(RG.feed.url+sym+"/INR",{signal:ctl.signal}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
+    // price is per troy ounce of pure metal
+    function rate(j,pr){if(!(j.price>0)||j.currency!=="INR")throw new Error("unexpected response");return pr==null?null:j.price/31.1034768*0.999*(1+pr)*(1+RG.gst)}
+    Promise.all([get("XAU"),get("XAG")])
+      .then(function(x){var g=rate(x[0],RG.premium.gold);
+        saved={gold:g,gold995:g*995/999,silver:rate(x[1],RG.premium.silver),asOf:x[0].updatedAt,at:Date.now()};use(saved);try{sessionStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}})
+      .catch(function(err){console.warn("Rate feed:",err.message);if(!saved||Date.now()-saved.at>300000){RG.rates.gold=RG.rates.gold995=RG.rates.silver=null;asOf=null}})
       .then(function(){clearTimeout(t);paint();setTimeout(poll,fresh()?5000:RG.feed.every)});
   }
   if(fresh())use(saved);
