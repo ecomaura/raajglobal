@@ -11,9 +11,29 @@
   addEventListener("keydown",function(e){if(e.key==="Escape")tog(false)});
   addEventListener("resize",function(){if(innerWidth>1120)tog(false)});
   // rates
-  $$("[data-rate]").forEach(function(e){var r=RG.rates[e.dataset.rate];e.textContent=r%1?r.toFixed(2):r.toLocaleString("en-IN")});
-  $$("[data-updated]").forEach(function(e){e.textContent=RG.updated});
-  $$("[data-price]").forEach(function(e){var p=e.closest("[data-metal]");e.textContent="≈ "+inr(RG.rates[p.dataset.metal]*p.dataset.g)});
+  var live=null,lastOk=0;
+  function paint(){
+    $$("[data-rate]").forEach(function(e){var r=RG.rates[e.dataset.rate];e.textContent=r==null?"—":e.dataset.rate==="gold"?Math.round(r).toLocaleString("en-IN"):r.toFixed(2)});
+    $$("[data-updated]").forEach(function(e){e.textContent="Gold: "+(live||"live rate unavailable")+". Silver: "+RG.updated});
+    $$("[data-price]").forEach(function(e){var p=e.closest("[data-metal]"),r=RG.rates[p.dataset.metal];e.textContent=r==null?"Price on request":"≈ "+inr(r*p.dataset.g)});
+  }
+  // feed rows: ID, name, buy, sell, high, low (tab separated)
+  function sellPerGram(text,id){
+    var rows=text.replace(/<[^>]*>/g,"\n").split("\n");
+    for(var i=0;i<rows.length;i++){var c=rows[i].trim().split("\t");if(c[0]===id){var v=parseFloat(c[3]);return v>0?v/10:null}}
+    return null;
+  }
+  function poll(){
+    var F=RG.feed,ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},8000);
+    fetch(F.url+"?_="+Date.now(),{signal:ctl.signal,cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+      .then(function(x){var g=sellPerGram(x,F.goldId);if(g==null)throw new Error("gold row "+F.goldId+" not found");
+        RG.rates.gold=g;lastOk=Date.now();live=new Date().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})})
+      .catch(function(err){console.warn("Gold feed:",err.message);if(Date.now()-lastOk>60000){RG.rates.gold=null;live=null}})
+      .then(function(){clearTimeout(t);paint();setTimeout(next,F.every)});
+  }
+  function next(){if(d.hidden)setTimeout(next,RG.feed.every);else poll()}
+  paint();if(RG.feed)poll();
   // whatsapp links
   $$("[data-wa]").forEach(function(a){a.href=wa(a.dataset.wa);a.target="_blank";a.rel="noopener"});
   $$("[data-wa-metal]").forEach(function(a){var p=a.closest("[data-metal]");a.href=wa("Hello RaajGlobal, I would like a quote for "+p.dataset.g+" g "+p.dataset.metal+" bar.");a.target="_blank";a.rel="noopener"});
